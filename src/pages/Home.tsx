@@ -7,8 +7,11 @@ import ThreeDScene from '../components/ThreeDScene';
 import ThreatCounter from '../components/ThreatCounter';
 import Mobile3DChatbot from '../components/Mobile3DChatbot';
 import UniversalChatbot from '../components/UniversalChatbot';
+import StatsShowcase from '../components/StatsShowcase';
+import { useLiveStatsUpdate } from '../hooks/useLiveStatsUpdate';
 
 const Home = () => {
+  useLiveStatsUpdate();
   const features = [
     {
       icon: <Shield className="h-6 w-6" />,
