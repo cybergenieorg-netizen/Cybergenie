@@ -64,10 +64,14 @@ async def lifespan(app: FastAPI):
         global background_tasks_running
         background_tasks_running = False
         
+        # Stop Gmail monitoring
+        gmail_monitor.stop_monitoring()
+        
         # Cancel background tasks
         try:
             threat_task.cancel()
             stats_task.cancel()
+            gmail_task.cancel()
         except:
             pass
         
