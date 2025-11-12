@@ -41,7 +41,7 @@ const GmailThreatScanner: React.FC = () => {
   const user = useSelector((state: RootState) => state.auth.user);
   const token = useSelector((state: RootState) => state.auth.token);
 
-  const backendUrl = import.meta.env.VITE_BACKEND_URL || 'http://localhost:8001';
+  const backendUrl = import.meta.env.VITE_BACKEND_URL || '/api';
 
   useEffect(() => {
     if (user && token) {
