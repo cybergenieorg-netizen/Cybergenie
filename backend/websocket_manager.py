@@ -81,4 +81,45 @@ class WebSocketManager:
     async def broadcast(self, message: dict, channel: str = None):
         """Broadcast message to all connections or specific channel"""
         if not self.active_connections:
-            return\n        \n        disconnected = []\n        sent_count = 0\n        \n        for connection in self.active_connections.copy():\n            try:\n                # If channel specified, only send to subscribed connections\n                if channel and channel not in self.subscriptions.get(connection, set()):\n                    continue\n                \n                await connection.send_json(message)\n                sent_count += 1\n            \n            except Exception as e:\n                print(f\"❌ Error broadcasting to connection: {e}\")\n                disconnected.append(connection)\n        \n        # Clean up disconnected connections\n        for connection in disconnected:\n            self.disconnect(connection)\n        \n        if channel:\n            print(f\"📢 Broadcast to channel '{channel}': {sent_count} recipients\")\n        else:\n            print(f\"📢 Broadcast to all: {sent_count} recipients\")\n    \n    async def broadcast_to_channel(self, channel: str, message: dict):\n        \"\"\"Broadcast message to specific channel\"\"\"\n        await self.broadcast(message, channel=channel)\n    \n    def get_connection_count(self) -> int:\n        \"\"\"Get total number of active connections\"\"\"\n        return len(self.active_connections)\n    \n    def get_channel_subscribers(self, channel: str) -> int:\n        \"\"\"Get number of subscribers for a specific channel\"\"\"\n        count = 0\n        for subs in self.subscriptions.values():\n            if channel in subs:\n                count += 1\n        return count
+            return
+        
+        disconnected = []
+        sent_count = 0
+        
+        for connection in self.active_connections.copy():
+            try:
+                # If channel specified, only send to subscribed connections
+                if channel and channel not in self.subscriptions.get(connection, set()):
+                    continue
+                
+                await connection.send_json(message)
+                sent_count += 1
+            
+            except Exception as e:
+                print(f"❌ Error broadcasting to connection: {e}")
+                disconnected.append(connection)
+        
+        # Clean up disconnected connections
+        for connection in disconnected:
+            self.disconnect(connection)
+        
+        if channel:
+            print(f"📢 Broadcast to channel '{channel}': {sent_count} recipients")
+        else:
+            print(f"📢 Broadcast to all: {sent_count} recipients")
+    
+    async def broadcast_to_channel(self, channel: str, message: dict):
+        """Broadcast message to specific channel"""
+        await self.broadcast(message, channel=channel)
+    
+    def get_connection_count(self) -> int:
+        """Get total number of active connections"""
+        return len(self.active_connections)
+    
+    def get_channel_subscribers(self, channel: str) -> int:
+        """Get number of subscribers for a specific channel"""
+        count = 0
+        for subs in self.subscriptions.values():
+            if channel in subs:
+                count += 1
+        return count
