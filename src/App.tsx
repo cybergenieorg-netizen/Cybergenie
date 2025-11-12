@@ -85,6 +85,8 @@ const App: React.FC = () => {
                 <Route path="/security-dashboard" element={<PrivateRoute><SecurityDashboard /></PrivateRoute>} />
                 <Route path="/security-features" element={<PrivateRoute><SecurityFeatures /></PrivateRoute>} />
                 <Route path="/alerts" element={<PrivateRoute><RealTimeAlerts /></PrivateRoute>} />
+                <Route path="/gmail-scanner" element={<PrivateRoute><GmailScanner /></PrivateRoute>} />
+                <Route path="/report-phishing" element={<PrivateRoute><ReportPhishing /></PrivateRoute>} />
                 
                 {/* Public Routes */}
                 <Route path="/documentation" element={<Documentation />} />
