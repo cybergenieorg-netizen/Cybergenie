@@ -223,6 +223,42 @@ const Dashboard = () => {
         <ProtectionCounter />
       </div>
 
+      {/* Quick Access to New Features */}
+      <div className="mb-8">
+        <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-6">
+          Gmail Threat Protection
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <a
+            href="/gmail-scanner"
+            className="bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl p-6 text-white hover:shadow-xl transition-shadow group"
+          >
+            <div className="flex items-center justify-between mb-4">
+              <Mail className="w-12 h-12" />
+              <Shield className="w-8 h-8 opacity-50 group-hover:opacity-100 transition-opacity" />
+            </div>
+            <h3 className="text-xl font-bold mb-2">Gmail Threat Scanner</h3>
+            <p className="text-blue-100">
+              Connect your Gmail and scan for phishing threats in real-time
+            </p>
+          </a>
+
+          <a
+            href="/report-phishing"
+            className="bg-gradient-to-r from-red-600 to-orange-600 rounded-xl p-6 text-white hover:shadow-xl transition-shadow group"
+          >
+            <div className="flex items-center justify-between mb-4">
+              <AlertTriangle className="w-12 h-12" />
+              <Shield className="w-8 h-8 opacity-50 group-hover:opacity-100 transition-opacity" />
+            </div>
+            <h3 className="text-xl font-bold mb-2">Report Phishing</h3>
+            <p className="text-red-100">
+              Help protect others by reporting suspicious emails and websites
+            </p>
+          </a>
+        </div>
+      </div>
+
       <div className="grid gap-8">
         {/* API Status */}
         <div className="mb-8">
