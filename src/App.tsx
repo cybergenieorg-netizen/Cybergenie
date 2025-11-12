@@ -52,6 +52,10 @@ import RealTimeAnalytics from './pages/Analytics/RealTimeAnalytics';
 import SecurityAnalytics from './pages/Analytics/SecurityAnalytics';
 import EngagementAnalytics from './pages/Analytics/EngagementAnalytics';
 
+// Gmail and Phishing pages
+import GmailScanner from './pages/GmailScanner';
+import ReportPhishing from './pages/ReportPhishing';
+
 const App: React.FC = () => {
   return (
     <Provider store={store}>
