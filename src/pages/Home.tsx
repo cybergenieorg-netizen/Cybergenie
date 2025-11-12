@@ -95,6 +95,11 @@ const Home = () => {
           </motion.div>
         </div>
       </div>
+        {/* Live Stats from Backend */}
+        <div className="relative py-8">
+          <LiveStatsBackend />
+        </div>
+
         {/* Cybersecurity Dashboard Preview */}
         <div className="relative py-16">
           <ThreatCounter />
