@@ -79,6 +79,28 @@ async def init_db():
             database.url_scans.create_index("url"),
             database.url_scans.create_index("created_at"),
             database.url_scans.create_index("scan_id", unique=True),
+            
+            # Gmail tokens collection
+            database.gmail_tokens.create_index("user_id", unique=True),
+            database.gmail_tokens.create_index("is_active"),
+            
+            # OAuth states collection
+            database.oauth_states.create_index("state", unique=True),
+            database.oauth_states.create_index("created_at"),
+            
+            # Email scans collection
+            database.email_scans.create_index("user_id"),
+            database.email_scans.create_index("email_id"),
+            database.email_scans.create_index("scanned_at"),
+            
+            # Gmail scans tracking
+            database.gmail_scans.create_index("user_id", unique=True),
+            
+            # Phishing reports collection
+            database.phishing_reports.create_index("user_id"),
+            database.phishing_reports.create_index("id", unique=True),
+            database.phishing_reports.create_index("created_at"),
+            database.phishing_reports.create_index("status"),
         ]
         
         # Execute all index operations
