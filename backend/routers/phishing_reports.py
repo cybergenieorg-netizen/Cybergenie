@@ -18,7 +18,7 @@ class PhishingReport(BaseModel):
     email_from: Optional[str] = None
     email_body: Optional[str] = None
     description: str = Field(..., min_length=10, max_length=1000)
-    report_type: str = Field(..., regex="^(url|email|both)$")
+    report_type: str = Field(..., pattern="^(url|email|both)$")
 
 class BulkPhishingReport(BaseModel):
     urls: List[str] = Field(..., min_items=1, max_items=10)
