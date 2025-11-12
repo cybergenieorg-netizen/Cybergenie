@@ -130,6 +130,7 @@ try:
     app.include_router(alerts.router, prefix="/api/alerts", tags=["alerts"])
     app.include_router(gmail.router, prefix="/api/gmail", tags=["gmail"])
     app.include_router(phishing_reports.router, prefix="/api/phishing", tags=["phishing-reports"])
+    app.include_router(email_scans.router, prefix="/api/email", tags=["email-scans"])
     print("✅ All routers registered successfully")
 except Exception as e:
     print(f"❌ Error registering routers: {e}")
