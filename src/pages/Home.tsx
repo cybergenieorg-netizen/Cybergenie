@@ -8,6 +8,7 @@ import ThreatCounter from '../components/ThreatCounter';
 import Mobile3DChatbot from '../components/Mobile3DChatbot';
 import UniversalChatbot from '../components/UniversalChatbot';
 import StatsShowcase from '../components/StatsShowcase';
+import LiveStatsBackend from '../components/LiveStatsBackend';
 import { useLiveStatsUpdate } from '../hooks/useLiveStatsUpdate';
 
 const Home = () => {
