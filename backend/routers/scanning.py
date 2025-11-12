@@ -19,9 +19,10 @@ class URLScanRequest(BaseModel):
         v = v.strip()
         if not v:
             raise ValueError('URL cannot be empty')
-        # Basic URL validation
-        if not re.match(r'^(https?://)?[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}', v):
-            raise ValueError('Invalid URL format')
+        # Basic URL validation - allow IPs and complex URLs
+        # Just check it's not completely invalid
+        if len(v) < 3:
+            raise ValueError('URL is too short')
         return v
 
 class URLScanResponse(BaseModel):
