@@ -47,6 +47,7 @@ async def lifespan(app: FastAPI):
         # Start background tasks
         threat_task = asyncio.create_task(simulate_threat_detection())
         stats_task = asyncio.create_task(update_stats_periodically())
+        gmail_task = asyncio.create_task(gmail_monitor.start_monitoring())
         
         print("✅ Backend started successfully")
         
