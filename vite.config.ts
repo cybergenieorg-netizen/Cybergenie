@@ -8,11 +8,24 @@ export default defineConfig({
     host: '0.0.0.0',
     port: 3000,
     strictPort: true,
+    hmr: {
+      clientPort: 3000,
+    },
+    allowedHosts: [
+      '.preview.emergentagent.com',
+      'localhost',
+      '127.0.0.1',
+    ],
   },
   preview: {
     host: '0.0.0.0',
     port: 3000,
     strictPort: true,
+    allowedHosts: [
+      '.preview.emergentagent.com',
+      'localhost',
+      '127.0.0.1',
+    ],
   },
   optimizeDeps: {
     exclude: ['lucide-react'],
