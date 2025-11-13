@@ -38,7 +38,7 @@ const PhishingReporter: React.FC = () => {
 
   const fetchReports = async () => {
     try {
-      const response = await fetch(`${backendUrl}/api/phishing/reports`, {
+      const response = await fetch(`${backendUrl}/phishing/reports`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }
@@ -64,7 +64,7 @@ const PhishingReporter: React.FC = () => {
     setSubmitting(true);
 
     try {
-      const response = await fetch(`${backendUrl}/api/phishing/report`, {
+      const response = await fetch(`${backendUrl}/phishing/report`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -107,7 +107,7 @@ const PhishingReporter: React.FC = () => {
 
   const deleteReport = async (reportId: string) => {
     try {
-      const response = await fetch(`${backendUrl}/api/phishing/reports/${reportId}`, {
+      const response = await fetch(`${backendUrl}/phishing/reports/${reportId}`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${token}`
