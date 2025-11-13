@@ -124,10 +124,11 @@ const App: React.FC = () => {
                 <Route path="/password-safety" element={<PasswordSafety />} />
                 
                 {/* Analytics Routes */}
-                <Route path="/analytics/realtime" element={<PrivateRoute><RealTimeAnalytics /></PrivateRoute>} />
-                <Route path="/analytics/security" element={<PrivateRoute><SecurityAnalytics /></PrivateRoute>} />
-                <Route path="/analytics/engagement" element={<PrivateRoute><EngagementAnalytics /></PrivateRoute>} />
-              </Routes>
+                  <Route path="/analytics/realtime" element={<PrivateRoute><RealTimeAnalytics /></PrivateRoute>} />
+                  <Route path="/analytics/security" element={<PrivateRoute><SecurityAnalytics /></PrivateRoute>} />
+                  <Route path="/analytics/engagement" element={<PrivateRoute><EngagementAnalytics /></PrivateRoute>} />
+                </Routes>
+              </Suspense>
             </main>
               <Footer />
             </div>
