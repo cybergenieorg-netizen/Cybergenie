@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { Shield, Mail, Lock, AlertTriangle } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import { backendApi } from '../lib/backendApi';
 import { setUser, setError } from '../store/slices/authSlice';
 
 const Login = () => {
@@ -11,59 +11,36 @@ const Login = () => {
   const [isSignUp, setIsSignUp] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [fullName, setFullName] = useState('');
   const [loading, setLoading] = useState(false);
-  const [showConfirmationMessage, setShowConfirmationMessage] = useState(false);
-  const [resendLoading, setResendLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    setShowConfirmationMessage(false);
+    setErrorMessage(null);
 
     try {
-      const { data, error } = isSignUp
-        ? await supabase.auth.signUp({ email, password })
-        : await supabase.auth.signInWithPassword({ email, password });
+      const response = isSignUp
+        ? await backendApi.register(email, password, fullName)
+        : await backendApi.login(email, password);
 
-      if (error) {
-        if (error.message === 'Email not confirmed') {
-          setShowConfirmationMessage(true);
-        } else {
-          throw error;
-        }
+      if (response.error) {
+        setErrorMessage(response.error);
+        dispatch(setError(response.error));
         return;
       }
 
-      if (data.user) {
-        if (isSignUp) {
-          setShowConfirmationMessage(true);
-        } else {
-          dispatch(setUser(data.user));
-          navigate('/dashboard');
-        }
+      if (response.data?.user) {
+        dispatch(setUser(response.data.user));
+        navigate('/dashboard');
       }
     } catch (error) {
-      dispatch(setError(error instanceof Error ? error.message : 'An error occurred'));
+      const message = error instanceof Error ? error.message : 'An error occurred';
+      setErrorMessage(message);
+      dispatch(setError(message));
     } finally {
       setLoading(false);
-    }
-  };
-
-  const handleResendConfirmation = async () => {
-    setResendLoading(true);
-    try {
-      const { error } = await supabase.auth.resend({
-        type: 'signup',
-        email,
-      });
-
-      if (error) throw error;
-
-      alert('Confirmation email has been resent. Please check your inbox.');
-    } catch (error) {
-      dispatch(setError(error instanceof Error ? error.message : 'Failed to resend confirmation email'));
-    } finally {
-      setResendLoading(false);
     }
   };
 
@@ -78,7 +55,8 @@ const Login = () => {
               className="h-12 w-12"
               onError={(e) => {
                 e.currentTarget.style.display = 'none';
-                e.currentTarget.nextElementSibling.style.display = 'inline';
+                const shield = e.currentTarget.nextElementSibling as HTMLElement;
+                if (shield) shield.style.display = 'inline';
               }}
             />
             <Shield className="h-12 w-12 text-indigo-600 dark:text-indigo-400 hidden" />
@@ -88,33 +66,39 @@ const Login = () => {
           </h2>
         </div>
 
-        {showConfirmationMessage && (
-          <div className="rounded-md bg-yellow-50 dark:bg-yellow-900/20 p-4">
+        {errorMessage && (
+          <div className="rounded-md bg-red-50 dark:bg-red-900/20 p-4">
             <div className="flex">
               <div className="flex-shrink-0">
-                <AlertTriangle className="h-5 w-5 text-yellow-400" />
+                <AlertTriangle className="h-5 w-5 text-red-400" />
               </div>
               <div className="ml-3">
-                <h3 className="text-sm font-medium text-yellow-800 dark:text-yellow-200">
-                  Email Confirmation Required
+                <h3 className="text-sm font-medium text-red-800 dark:text-red-200">
+                  {errorMessage}
                 </h3>
-                <div className="mt-2 text-sm text-yellow-700 dark:text-yellow-300">
-                  <p>Please check your email to confirm your account before signing in.</p>
-                  <button
-                    onClick={handleResendConfirmation}
-                    disabled={resendLoading}
-                    className="mt-2 text-sm font-medium text-yellow-800 dark:text-yellow-200 hover:text-yellow-900 dark:hover:text-yellow-100"
-                  >
-                    {resendLoading ? 'Sending...' : 'Resend confirmation email'}
-                  </button>
-                </div>
               </div>
             </div>
           </div>
         )}
 
         <form className="mt-8 space-y-6" onSubmit={handleSubmit}>
-          <div className="rounded-md shadow-sm -space-y-px">
+          <div className="rounded-md shadow-sm space-y-4">
+            {isSignUp && (
+              <div>
+                <label htmlFor="fullName" className="sr-only">
+                  Full Name
+                </label>
+                <input
+                  id="fullName"
+                  name="fullName"
+                  type="text"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  className="appearance-none relative block w-full px-3 py-2 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm"
+                  placeholder="Full Name (optional)"
+                />
+              </div>
+            )}
             <div>
               <label htmlFor="email" className="sr-only">
                 Email address
@@ -130,7 +114,7 @@ const Login = () => {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="appearance-none rounded-none relative block w-full px-3 py-2 pl-10 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white rounded-t-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm"
+                  className="appearance-none relative block w-full px-3 py-2 pl-10 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm"
                   placeholder="Email address"
                 />
               </div>
@@ -150,7 +134,7 @@ const Login = () => {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="appearance-none rounded-none relative block w-full px-3 py-2 pl-10 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white rounded-b-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm"
+                  className="appearance-none relative block w-full px-3 py-2 pl-10 border border-gray-300 dark:border-gray-600 dark:bg-gray-700 placeholder-gray-500 dark:placeholder-gray-400 text-gray-900 dark:text-white rounded-md focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 focus:z-10 sm:text-sm"
                   placeholder="Password"
                 />
               </div>
@@ -161,12 +145,12 @@ const Login = () => {
             <button
               type="submit"
               disabled={loading}
-              className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+              className="group relative w-full flex justify-center py-2 px-4 border border-transparent text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50"
             >
               {loading ? (
                 <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white" />
               ) : (
-                isSignUp ? 'Sign up' : 'Sign in'
+                <span>{isSignUp ? 'Sign up' : 'Sign in'}</span>
               )}
             </button>
           </div>
@@ -176,13 +160,11 @@ const Login = () => {
               type="button"
               onClick={() => {
                 setIsSignUp(!isSignUp);
-                setShowConfirmationMessage(false);
+                setErrorMessage(null);
               }}
               className="text-sm text-indigo-600 dark:text-indigo-400 hover:text-indigo-500"
             >
-              {isSignUp
-                ? 'Already have an account? Sign in'
-                : "Don't have an account? Sign up"}
+              {isSignUp ? 'Already have an account? Sign in' : "Don't have an account? Sign up"}
             </button>
           </div>
         </form>

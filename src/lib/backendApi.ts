@@ -1,7 +1,7 @@
 // Backend API Client for CyberGenie
 // This replaces Supabase calls with FastAPI backend calls
 
-const API_BASE_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:8001/api';
+const API_BASE_URL = import.meta.env.VITE_BACKEND_URL || '/api';
 
 interface ApiResponse<T = any> {
   data?: T;
@@ -261,6 +261,47 @@ class BackendApiClient {
 
   async deleteAlert(alertId: string) {
     return this.request(`/alerts/${alertId}`, { method: 'DELETE' });
+  }
+
+  // ===== GMAIL APIs =====
+  async connectGmail() {
+    return this.request('/gmail/connect');
+  }
+
+  async getGmailStatus() {
+    return this.request('/gmail/status');
+  }
+
+  async disconnectGmail() {
+    return this.request('/gmail/disconnect', { method: 'POST' });
+  }
+
+  async getRecentEmails(maxResults: number = 10) {
+    return this.request(`/gmail/emails/recent?max_results=${maxResults}`);
+  }
+
+  // ===== PHISHING APIs =====
+  async reportPhishing(data: any) {
+    return this.request('/phishing/report', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    });
+  }
+
+  async getPhishingReports(limit: number = 20) {
+    return this.request(`/phishing/reports?limit=${limit}`);
+  }
+
+  // ===== EMAIL SCAN APIs =====
+  async scanEmail(emailData: any) {
+    return this.request('/email/scan', {
+      method: 'POST',
+      body: JSON.stringify(emailData),
+    });
+  }
+
+  async getEmailScans(limit: number = 20) {
+    return this.request(`/email/scans?limit=${limit}`);
   }
 
   // ===== HEALTH CHECK =====
