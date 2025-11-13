@@ -53,7 +53,7 @@ const GmailThreatScanner: React.FC = () => {
 
   const checkGmailStatus = async () => {
     try {
-      const response = await fetch(`${backendUrl}/api/gmail/status`, {
+      const response = await fetch(`${backendUrl}/gmail/status`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }
@@ -71,7 +71,7 @@ const GmailThreatScanner: React.FC = () => {
   const connectGmail = async () => {
     try {
       setLoading(true);
-      const response = await fetch(`${backendUrl}/api/gmail/connect`, {
+      const response = await fetch(`${backendUrl}/gmail/connect`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }
@@ -92,7 +92,7 @@ const GmailThreatScanner: React.FC = () => {
   const disconnectGmail = async () => {
     try {
       setLoading(true);
-      const response = await fetch(`${backendUrl}/api/gmail/disconnect`, {
+      const response = await fetch(`${backendUrl}/gmail/disconnect`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`
@@ -114,7 +114,7 @@ const GmailThreatScanner: React.FC = () => {
   const triggerScan = async () => {
     try {
       setScanning(true);
-      const response = await fetch(`${backendUrl}/api/email/scan/trigger`, {
+      const response = await fetch(`${backendUrl}/email/scan/trigger`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`
@@ -137,7 +137,7 @@ const GmailThreatScanner: React.FC = () => {
 
   const fetchThreats = async () => {
     try {
-      const response = await fetch(`${backendUrl}/api/email/scan/threats?limit=10`, {
+      const response = await fetch(`${backendUrl}/email/scan/threats?limit=10`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }
@@ -154,7 +154,7 @@ const GmailThreatScanner: React.FC = () => {
 
   const fetchStats = async () => {
     try {
-      const response = await fetch(`${backendUrl}/api/email/scan/stats`, {
+      const response = await fetch(`${backendUrl}/email/scan/stats`, {
         headers: {
           'Authorization': `Bearer ${token}`
         }
