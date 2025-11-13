@@ -1,60 +1,72 @@
-import React from 'react';
+import React, { lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { Provider } from 'react-redux';
 import { store } from './store/store';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import Home from './pages/Home';
-import About from './pages/About';
-import Team from './pages/Team';
-import Careers from './pages/Careers';
-import Contact from './pages/Contact';
-import Blog from './pages/Blog';
-import Privacy from './pages/Privacy';
-import Terms from './pages/Terms';
 import Login from './pages/Login';
-import Dashboard from './pages/Dashboard';
-import Profile from './pages/Profile';
-import ScanHistory from './pages/ScanHistory';
-import SecurityDashboard from './pages/SecurityDashboard';
-import SecurityFeatures from './pages/SecurityFeatures';
-import Documentation from './pages/Documentation';
-import Community from './pages/Community';
-import Resources from './pages/Resources';
-import Learn from './pages/Learn';
-import Prevention from './pages/Prevention';
-import PasswordSafety from './pages/PasswordSafety';
-import AuthCallback from './pages/AuthCallback';
-import CyberSecurityDashboard from './components/CyberSecurityDashboard';
-import SmoothScrollProvider from './components/SmoothScrollProvider';
-import RealTimeAlerts from './components/RealTimeAlerts';
 import PrivateRoute from './components/PrivateRoute';
 import { ThemeProvider } from './contexts/ThemeContext';
+import SmoothScrollProvider from './components/SmoothScrollProvider';
+
+// Lazy load heavy components for better performance
+const About = lazy(() => import('./pages/About'));
+const Team = lazy(() => import('./pages/Team'));
+const Careers = lazy(() => import('./pages/Careers'));
+const Contact = lazy(() => import('./pages/Contact'));
+const Blog = lazy(() => import('./pages/Blog'));
+const Privacy = lazy(() => import('./pages/Privacy'));
+const Terms = lazy(() => import('./pages/Terms'));
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const Profile = lazy(() => import('./pages/Profile'));
+const ScanHistory = lazy(() => import('./pages/ScanHistory'));
+const SecurityDashboard = lazy(() => import('./pages/SecurityDashboard'));
+const SecurityFeatures = lazy(() => import('./pages/SecurityFeatures'));
+const Documentation = lazy(() => import('./pages/Documentation'));
+const Community = lazy(() => import('./pages/Community'));
+const Resources = lazy(() => import('./pages/Resources'));
+const Learn = lazy(() => import('./pages/Learn'));
+const Prevention = lazy(() => import('./pages/Prevention'));
+const PasswordSafety = lazy(() => import('./pages/PasswordSafety'));
+const AuthCallback = lazy(() => import('./pages/AuthCallback'));
+const CyberSecurityDashboard = lazy(() => import('./components/CyberSecurityDashboard'));
+const RealTimeAlerts = lazy(() => import('./components/RealTimeAlerts'));
 
 // Learn sub-pages
-import PhishingBasics from './pages/Learn/PhishingBasics';
-import AttackTypes from './pages/Learn/AttackTypes';
-import CaseStudies from './pages/Learn/CaseStudies';
-import SecurityGuides from './pages/Learn/SecurityGuides';
-import VideoTutorials from './pages/Learn/VideoTutorials';
+const PhishingBasics = lazy(() => import('./pages/Learn/PhishingBasics'));
+const AttackTypes = lazy(() => import('./pages/Learn/AttackTypes'));
+const CaseStudies = lazy(() => import('./pages/Learn/CaseStudies'));
+const SecurityGuides = lazy(() => import('./pages/Learn/SecurityGuides'));
+const VideoTutorials = lazy(() => import('./pages/Learn/VideoTutorials'));
 
 // Prevention sub-pages
-import BestPractices from './pages/Prevention/BestPractices';
-import EmailSecurity from './pages/Prevention/EmailSecurity';
-import PasswordSecurity from './pages/Prevention/PasswordSecurity';
+const BestPractices = lazy(() => import('./pages/Prevention/BestPractices'));
+const EmailSecurity = lazy(() => import('./pages/Prevention/EmailSecurity'));
+const PasswordSecurity = lazy(() => import('./pages/Prevention/PasswordSecurity'));
 
 // Resources sub-pages
-import BrowserExtension from './pages/Resources/BrowserExtension';
-import SecurityNews from './pages/Resources/SecurityNews';
+const BrowserExtension = lazy(() => import('./pages/Resources/BrowserExtension'));
+const SecurityNews = lazy(() => import('./pages/Resources/SecurityNews'));
 
 // Analytics sub-pages
-import RealTimeAnalytics from './pages/Analytics/RealTimeAnalytics';
-import SecurityAnalytics from './pages/Analytics/SecurityAnalytics';
-import EngagementAnalytics from './pages/Analytics/EngagementAnalytics';
+const RealTimeAnalytics = lazy(() => import('./pages/Analytics/RealTimeAnalytics'));
+const SecurityAnalytics = lazy(() => import('./pages/Analytics/SecurityAnalytics'));
+const EngagementAnalytics = lazy(() => import('./pages/Analytics/EngagementAnalytics'));
 
 // Gmail and Phishing pages
-import GmailScanner from './pages/GmailScanner';
-import ReportPhishing from './pages/ReportPhishing';
+const GmailScanner = lazy(() => import('./pages/GmailScanner'));
+const ReportPhishing = lazy(() => import('./pages/ReportPhishing'));
+
+// Loading component
+const PageLoader = () => (
+  <div className="flex items-center justify-center min-h-screen bg-gray-50 dark:bg-gray-900">
+    <div className="text-center">
+      <div className="w-16 h-16 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+      <p className="text-gray-600 dark:text-gray-400">Loading...</p>
+    </div>
+  </div>
+);
 
 const App: React.FC = () => {
   return (
