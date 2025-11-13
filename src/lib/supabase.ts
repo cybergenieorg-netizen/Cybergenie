@@ -1,41 +1,32 @@
-import { createClient } from '@supabase/supabase-js';
+// Supabase has been replaced with MongoDB/JWT authentication
+// This file is kept for backward compatibility but all functions are stubs
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
-
-// Create Supabase client with additional options
-export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+// Stub Supabase client for backward compatibility
+export const supabase = {
   auth: {
-    autoRefreshToken: true,
-    persistSession: true,
-    detectSessionInUrl: true,
-    flowType: 'pkce'
+    getUser: async () => ({ data: { user: null }, error: null }),
+    signOut: async () => ({ error: null }),
+    signInWithPassword: async () => ({ data: null, error: new Error('Use backendApi.login instead') }),
+    signUp: async () => ({ data: null, error: new Error('Use backendApi.register instead') }),
+    resend: async () => ({ error: new Error('Not implemented') }),
+    onAuthStateChange: () => {
+      return { data: { subscription: { unsubscribe: () => {} } } };
+    }
   },
-  global: {
-    headers: {
-      'X-Client-Info': 'supabase-js-v2',
-      'X-Client-Domain': 'www.cybergenie.in'
-    }
-  }
-});
+  from: () => ({
+    select: () => ({
+      eq: () => ({
+        single: async () => ({ data: null, error: new Error('Use backendApi instead') })
+      })
+    }),
+    insert: async () => ({ data: null, error: new Error('Use backendApi instead') }),
+    update: async () => ({ data: null, error: new Error('Use backendApi instead') }),
+    delete: async () => ({ data: null, error: new Error('Use backendApi instead') })
+  }),
+  channel: () => ({
+    on: () => ({ subscribe: () => {} }),
+    unsubscribe: () => {}
+  })
+};
 
-// Handle auth state changes
-supabase.auth.onAuthStateChange((event, session) => {
-  if (event === 'SIGNED_OUT' || event === 'TOKEN_REFRESHED') {
-    // If there's no session and we're not on the login page, redirect to login
-    if (!session && !window.location.pathname.includes('/login')) {
-      window.location.href = '/login';
-    }
-  }
-
-  // Handle token refresh errors
-  if (event === 'TOKEN_REFRESHED' && !session) {
-    // Clear any existing auth data
-    supabase.auth.signOut();
-    
-    // Redirect to login if not already there
-    if (!window.location.pathname.includes('/login')) {
-      window.location.href = '/login';
-    }
-  }
-});
+// Note: All authentication and database operations should now use backendApi from './backendApi'
