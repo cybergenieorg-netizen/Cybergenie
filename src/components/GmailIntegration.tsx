@@ -7,118 +7,82 @@ import {
   CheckCircle, 
   XCircle, 
   RefreshCw, 
-  Eye, 
   Lock,
-  Unlock,
-  Clock,
-  Users,
-  TrendingUp,
-  Download,
-  Settings
+  Unlock
 } from 'lucide-react';
 import { useSelector } from 'react-redux';
 import { RootState } from '../store/store';
+import { backendApi } from '../lib/backendApi';
 
-interface EmailAnalysisResult {
-  messageId: string;
+interface EmailData {
+  id: string;
   subject: string;
-  sender: string;
+  from: string;
+  date: string;
   snippet: string;
-  safetyStatus: 'SAFE' | 'UNSAFE' | 'SUSPICIOUS';
-  riskScore: number;
-  phishingIndicators: string[];
-  suspiciousUrls: string[];
-  analysisDetails: Record<string, any>;
 }
 
-interface SyncStatus {
-  last_sync_at: string | null;
-  sync_status: 'pending' | 'syncing' | 'completed' | 'error';
-  emails_processed: number;
-  threats_detected: number;
+interface GmailStatusResponse {
+  connected: boolean;
+  connected_at?: string;
+  message: string;
 }
 
 const GmailIntegration: React.FC = () => {
   const user = useSelector((state: RootState) => state.auth.user);
-  const [isAuthorized, setIsAuthorized] = useState(false);
+  const [isConnected, setIsConnected] = useState(false);
   const [loading, setLoading] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
-  const [analysisResults, setAnalysisResults] = useState<EmailAnalysisResult[]>([]);
-  const [syncStatus, setSyncStatus] = useState<SyncStatus | null>(null);
+  const [emails, setEmails] = useState<EmailData[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [maxEmails, setMaxEmails] = useState(10);
 
   useEffect(() => {
-    checkAuthStatus();
+    checkConnectionStatus();
   }, [user]);
 
-  const checkAuthStatus = async () => {
+  const checkConnectionStatus = async () => {
     if (!user) return;
 
     try {
-      const response = await fetch(
-        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/gmail-api/sync-status?userId=${user.id}`,
-        {
-          headers: {
-            'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
-          },
-        }
-      );
+      const response = await backendApi.getGmailStatus();
 
-      if (response.ok) {
-        const data = await response.json();
-        setIsAuthorized(!!data.syncStatus);
-        setSyncStatus(data.syncStatus);
-        setAnalysisResults(data.recentAnalysis || []);
+      if (response.error) {
+        console.error('Error checking Gmail status:', response.error);
+        return;
+      }
+
+      if (response.data) {
+        const statusData = response.data as GmailStatusResponse;
+        setIsConnected(statusData.connected);
       }
     } catch (error) {
       console.error('Error checking auth status:', error);
     }
   };
 
-  const handleGmailAuth = async () => {
-    if (!user) return;
+  const handleGmailConnect = async () => {
+    if (!user) {
+      setError('Please login first');
+      return;
+    }
 
     setLoading(true);
     setError(null);
 
     try {
-      const response = await fetch(
-        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/gmail-api/auth-url`,
-        {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            userId: user.id,
-            redirectUri: `${window.location.origin}/auth/callback`
-          }),
-        }
-      );
+      const response = await backendApi.connectGmail();
 
-      if (!response.ok) {
-        throw new Error('Failed to get authorization URL');
+      if (response.error) {
+        throw new Error(response.error);
       }
 
-      const data = await response.json();
-      
-      // Open Google OAuth in new window
-      const authWindow = window.open(
-        data.authUrl,
-        'gmail-auth',
-        'width=500,height=600,scrollbars=yes,resizable=yes'
-      );
-
-      // Listen for auth completion
-      const checkClosed = setInterval(() => {
-        if (authWindow?.closed) {
-          clearInterval(checkClosed);
-          checkAuthStatus();
-        }
-      }, 1000);
-
+      if (response.data?.authorization_url) {
+        // Redirect to Google OAuth page
+        window.location.href = response.data.authorization_url;
+      } else {
+        throw new Error('Failed to get authorization URL');
+      }
     } catch (error) {
       setError(error instanceof Error ? error.message : 'Authorization failed');
     } finally {
@@ -126,67 +90,44 @@ const GmailIntegration: React.FC = () => {
     }
   };
 
-  const analyzeEmails = async () => {
-    if (!user || !isAuthorized) return;
+  const fetchRecentEmails = async () => {
+    if (!user || !isConnected) return;
 
     setAnalyzing(true);
     setError(null);
 
     try {
-      const response = await fetch(
-        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/gmail-api/analyze-emails`,
-        {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            userId: user.id,
-            maxResults: maxEmails
-          }),
-        }
-      );
+      const response = await backendApi.getRecentEmails(maxEmails);
 
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'Analysis failed');
+      if (response.error) {
+        throw new Error(response.error);
       }
 
-      const data = await response.json();
-      setAnalysisResults(data.results);
-      
-      // Refresh sync status
-      await checkAuthStatus();
-
+      if (response.data?.emails) {
+        setEmails(response.data.emails);
+      }
     } catch (error) {
-      setError(error instanceof Error ? error.message : 'Analysis failed');
+      setError(error instanceof Error ? error.message : 'Failed to fetch emails');
     } finally {
       setAnalyzing(false);
     }
   };
 
-  const revokeAccess = async () => {
+  const handleDisconnect = async () => {
     if (!user) return;
 
     try {
-      await fetch(
-        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/gmail-api/revoke-access`,
-        {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ userId: user.id }),
-        }
-      );
+      const response = await backendApi.disconnectGmail();
 
-      setIsAuthorized(false);
-      setSyncStatus(null);
-      setAnalysisResults([]);
+      if (response.error) {
+        throw new Error(response.error);
+      }
+
+      setIsConnected(false);
+      setEmails([]);
+      setError(null);
     } catch (error) {
-      setError(error instanceof Error ? error.message : 'Failed to revoke access');
+      setError(error instanceof Error ? error.message : 'Failed to disconnect');
     }
   };
 
