@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Search, AlertTriangle, CheckCircle, AlertCircle, Mail, Link, Shield } from 'lucide-react';
 import { RootState } from '../store/store';
 import { addScanResult, setScanLoading, setScanError } from '../store/slices/scanSlice';
-import { supabase } from '../lib/supabase';
+import { backendApi } from '../lib/backendApi';
 import EmailHeaderAnalyzer from '../components/EmailHeaderAnalyzer';
 import PhishingStats from '../components/PhishingStats';
 import RealTimeAlerts from '../components/RealTimeAlerts';
