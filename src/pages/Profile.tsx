@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
 import { User, Settings, Shield, Bell, Key } from 'lucide-react';
 import { RootState } from '../store/store';
-import { supabase } from '../lib/supabase';
+import { backendApi } from '../lib/backendApi';
 
 interface UserProfile {
   username: string;
