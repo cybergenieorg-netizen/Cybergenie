@@ -102,15 +102,12 @@ const Dashboard = () => {
 
     // Log email analysis for threat intelligence
     if (reasons.length > 0 && user) {
-      await supabase
-        .from('real_time_alerts')
-        .insert({
-          user_id: user.id,
-          type: 'suspicious_email_detected',
-          severity: reasons.length > 3 ? 'high' : 'medium',
-          message: `Suspicious email content analyzed with ${reasons.length} risk indicators`,
-          data: { indicators: reasons },
-        });
+      await backendApi.createAlert(
+        'threat',
+        reasons.length > 3 ? 'high' : 'medium',
+        `Suspicious email content analyzed with ${reasons.length} risk indicators`,
+        { indicators: reasons }
+      );
     }
   };
 
