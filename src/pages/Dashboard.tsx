@@ -44,64 +44,29 @@ const Dashboard = () => {
     dispatch(setScanError(null));
 
     try {
-      const response = await fetch(
-        `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/analyze-url`,
-        {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${import.meta.env.VITE_SUPABASE_ANON_KEY}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({ url }),
-        }
-      );
+      const response = await backendApi.scanUrl(url);
 
-      const result = await response.json();
-
-      if (response.ok) {
-        // Save scan result to database
-        const { error: dbError } = await supabase
-          .from('scans')
-          .insert({
-            user_id: user?.id,
-            url,
-            risk_level: result.risk,
-            indicators: result.indicators,
-          });
-
-        if (dbError) throw dbError;
-
-        // Also save to scan_reports for real-time features
-        await supabase
-          .from('scan_reports')
-          .insert({
-            url,
-            risk_level: result.risk,
-            indicators: result.indicators,
-            details: result.details || {},
-          });
-
+      if (response.data) {
+        const result = response.data;
+        
         dispatch(addScanResult({
           url,
-          risk: result.risk,
-          indicators: result.indicators,
+          risk: result.is_safe ? 'low' : (result.risk_score > 70 ? 'high' : 'medium'),
+          indicators: result.threats_found || [],
           timestamp: new Date().toISOString(),
         }));
 
         // Create real-time alert for high-risk URLs
-        if (result.risk === 'high' && user) {
-          await supabase
-            .from('real_time_alerts')
-            .insert({
-              user_id: user.id,
-              type: 'high_risk_detection',
-              severity: 'high',
-              message: `High-risk URL detected: ${url}`,
-              data: { url, indicators: result.indicators },
-            });
+        if (result.risk_score > 70 && user) {
+          await backendApi.createAlert(
+            'threat',
+            'high',
+            `High-risk URL detected: ${url}`,
+            { url, risk_score: result.risk_score, threats: result.threats_found }
+          );
         }
       } else {
-        throw new Error(result.error || 'Failed to analyze URL');
+        throw new Error(response.error || 'Failed to analyze URL');
       }
     } catch (err) {
       dispatch(setScanError(err instanceof Error ? err.message : 'An error occurred'));
