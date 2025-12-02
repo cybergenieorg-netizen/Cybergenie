@@ -22,13 +22,11 @@ const ScanHistory = () => {
   useEffect(() => {
     const fetchScans = async () => {
       try {
-        const { data, error } = await supabase
-          .from('scans')
-          .select('*')
-          .order('created_at', { ascending: false });
-
-        if (error) throw error;
-        setScans(data || []);
+        const response = await backendApi.getScanHistory(50);
+        
+        if (response.error) throw new Error(response.error);
+        
+        setScans(response.data || []);
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Failed to fetch scan history');
       } finally {
