@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import { AlertTriangle, CheckCircle, AlertCircle, Search } from 'lucide-react';
 import { RootState } from '../store/store';
-import { supabase } from '../lib/supabase';
+import { backendApi } from '../lib/backendApi';
 
 interface ScanRecord {
   id: string;
