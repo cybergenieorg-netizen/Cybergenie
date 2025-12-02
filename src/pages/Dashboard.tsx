@@ -116,25 +116,22 @@ const Dashboard = () => {
     if (!reportUrl || !reportReason) return;
 
     try {
-      const { error: dbError } = await supabase
-        .from('blacklist')
-        .insert({
-          url: reportUrl,
-          added_by: user?.id,
-        });
+      const response = await backendApi.reportPhishing({
+        url: reportUrl,
+        reason: reportReason,
+        reported_by: user?.id,
+      });
 
-      if (dbError) throw dbError;
+      if (response.error) throw new Error(response.error);
 
       // Create notification for successful report
       if (user) {
-        await supabase
-          .from('notifications')
-          .insert({
-            user_id: user.id,
-            title: 'Phishing Report Submitted',
-            message: `Thank you for reporting ${reportUrl}. Our team will review it shortly.`,
-            type: 'success',
-          });
+        await backendApi.createAlert(
+          'user',
+          'low',
+          `Thank you for reporting ${reportUrl}. Our team will review it shortly.`,
+          { url: reportUrl, reason: reportReason }
+        );
       }
 
       setReportUrl('');
