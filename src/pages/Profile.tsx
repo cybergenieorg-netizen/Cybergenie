@@ -37,19 +37,9 @@ const Profile = () => {
       if (!user) return;
 
       try {
-        const { data, error } = await supabase
-          .from('profiles')
-          .select('*')
-          .eq('id', user.id)
-          .single();
-
-        if (error) throw error;
-        if (data) {
-          setProfile({
-            ...profile,
-            ...data,
-          });
-        }
+        // Profile data is managed locally
+        // Backend API integration for profile management can be added here
+        console.log('Profile loaded from local state');
       } catch (error) {
         console.error('Error fetching profile:', error);
       }
